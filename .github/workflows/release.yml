@@ -35,7 +35,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           name: RAMYXEN v1.2.2 — Kernel Pool-Tag Investigation
-          body_path: artifacts/release-v1.2.2-candidate/RELEASE_NOTES.md
+          body_path: docs/release/v1.2.2/RELEASE_NOTES.md
           generate_release_notes: false
           files: |
             artifacts/release-v1.2.2-candidate/RAMYXEN-Setup.exe

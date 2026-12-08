@@ -38,8 +38,10 @@ try {
 
     $sha = (git rev-parse HEAD).Trim()
     $branch = (git branch --show-current).Trim()
-    [xml]$buildProps = Get-Content (Join-Path $repoRoot "Directory.Build.props")
-    $releaseVersion = $buildProps.Project.PropertyGroup.Version
+    $propsText = Get-Content (Join-Path $repoRoot "Directory.Build.props") -Raw
+    $versionMatch = [regex]::Match($propsText, '<Version>([^<]+)</Version>')
+    if (-not $versionMatch.Success) { throw "Could not read the application version from Directory.Build.props." }
+    $releaseVersion = $versionMatch.Groups[1].Value
     $buildUtc = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
     $outFull = Join-Path $repoRoot $OutputRoot
     if (Test-Path $outFull) { Remove-Item $outFull -Recurse -Force }
