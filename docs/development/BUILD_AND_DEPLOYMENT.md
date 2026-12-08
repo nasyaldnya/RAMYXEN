@@ -38,6 +38,9 @@ Running `.\scripts\build-release.ps1` produces the release deliverables in `arti
 .\scripts\build-release.ps1 -RunTests
 ```
 
+### GitHub Actions Build
+`.github/workflows/windows-build.yml` builds the native C++ engine and publishes the self-contained WinUI application on pushes to `main`, `chore/**`, `feature/**`, `fix/**`, and `codex/**`, on pull requests to `main`, or by manual dispatch. Successful runs upload a portable ZIP as a seven-day Actions artifact. This workflow validates compilation and packaging; the separate localization workflow validates language packs.
+
 This script executes in order:
 1. Builds the C++20 native engine (`RAMYXEN.Native.dll`, `RAMYXEN.HeapWorker.exe`, `RAMYXEN.Native.Tests.exe`) with `/MT`, `/guard:cf`, and `/Brepro`.
 2. Publishes `src/RAMYXEN.App/RAMYXEN.App.csproj` for `win-x64` with `--self-contained true`, `WindowsAppSDKSelfContained=true`, and zero PDBs, then packages `RAMYXEN-Portable-win-x64.zip`.

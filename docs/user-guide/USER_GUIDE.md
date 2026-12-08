@@ -22,6 +22,7 @@ Use the **Left Collapsible Workspace Rail** for one-click access to the 11 core 
 
 1. **Leak Investigation (`#76`):**
    - Shows system memory pressure and baseline readiness, then lists up to 12 processes with sustained private-memory growth, measured evidence, confidence, suspected domain, and next steps. When none are flagged, it explains why high usage alone is not a leak.
+   - Samples kernel pool usage by tag every five seconds and compares up to ten minutes of snapshots. Sustained nonpaged growth is highlighted; a local WDK `pooltag.txt` mapping is shown when available. This best-effort Windows query can be unavailable and a tag-to-driver mapping is a clue, not proof.
 2. **System Overview (`#14` Memory Atlas):**
    - Left 22% System Telemetry Ledger, Center 52% Physical-to-Virtual Memory Topology Bridge & Multi-Strata Physical Bar, Right 26% Live Exhaustion/Leak Triage & Top Consumers Spark-Bar Rail.
 3. **Live Observatory (`#15` 5-Channel Synchronized Signal Observatory):**

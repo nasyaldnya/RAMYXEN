@@ -31,7 +31,7 @@ Ordinary system monitors stop at a flat RAM percentage. They cannot explain *why
 
 ### Start with the question: what is growing?
 
-RAMYXEN opens on **Leak Investigation**. It compares process private commit across time, waits for four samples before classifying a trend, and shows system physical-memory and commit context alongside the strongest process candidates. Each candidate includes measured evidence and a suggested next step. High usage or a large Working Set alone is not called a leak; use the profiler when you need allocation-level evidence. RAMYXEN diagnoses memory behavior and leaves freeing allocations to the owning application or Windows.
+RAMYXEN opens on **Leak Investigation**. It compares process private commit across time, waits for four samples before classifying a trend, and shows system physical-memory and commit context alongside the strongest process candidates. Kernel pool tags are sampled every five seconds so sustained nonpaged-pool growth can be ranked by tag, with a local WDK `pooltag.txt` mapping when available. Tag mappings are investigative clues, not proof of a driver leak. High usage or a large Working Set alone is not called a leak; use the profiler when you need allocation-level evidence. RAMYXEN diagnoses memory behavior and leaves freeing allocations to the owning application or Windows.
 
 ---
 
@@ -60,7 +60,7 @@ Captured directly from the live self-contained `RAMYXEN.exe` WinUI 3 application
 
 ## 3. Core Capabilities
 
-1. **System Memory Intelligence:** Real-time physical RAM, Standby Cache (P0–P7), Modified pages, Commit Charge vs. Limit, Nonpaged/Paged Kernel Pools, and Page/Hard Fault velocity directly from `GlobalMemoryStatusEx`, `GetPerformanceInfo`, and `NtQuerySystemInformation`.
+1. **System Memory Intelligence:** Real-time physical RAM, Standby Cache (P0–P7), Modified pages, Commit Charge vs. Limit, Nonpaged/Paged Kernel Pools, per-pool-tag counters and growth ranking, and Page/Hard Fault velocity. Pool-tag collection is best-effort because the Windows system-information structure is internal and may vary by release.
 2. **Process Memory & Isolated Heap Inspection:** Official Windows executable icons (`PrivateExtractIconsW`), non-blocking async deep dive (virtual regions, Toolhelp32 modules with file versions, threads, handles, consent-gated strings), and killable out-of-process `RAMYXEN.HeapWorker.exe` (`3.0s` timeout, ABI `v102`, PID-reuse protection).
 3. **Virtual & Physical Memory Exploration:** Address-space mapping, protection flags, live hex/ASCII byte inspection, and honest provenance boundaries across all 9 `DataSourceProvenance` classifications.
 4. **Allocation Profiler & Leak Triage:** OLS linear regression slope + $R^2$ leak investigation with warm-up guardrails, real Win32 ETW session management (`StartTraceW`/`ControlTraceW`), and `.NET` GC generation introspection (`Gen 0/1/2`, `LOH`, `POH`).

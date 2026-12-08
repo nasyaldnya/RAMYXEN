@@ -409,16 +409,20 @@ public sealed class LiveMemoryMonitoringEngine
 {
     private readonly WindowsSystemMemoryCollector _sysCollector = new();
     private readonly WindowsProcessCollector _procCollector = new();
+    private readonly WindowsPoolTagCollector _poolTagCollector = new();
     private readonly MemoryExhaustionAndLeakEngine _leakEngine = new();
     private readonly BoundedHistoryRingBuffer<SystemMemoryTelemetry> _history;
     private readonly List<MemoryAlert> _alerts = [];
+    private readonly List<PoolTagSnapshot> _poolTagHistory = [];
     private readonly object _lock = new();
+    private readonly object _poolTagLock = new();
 
     public bool IsPaused { get; set; }
     public SystemMemoryTelemetry? LatestSystem { get; private set; }
     public PhysicalPageListTelemetry LatestPageLists => _sysCollector.LatestPageLists;
     public IReadOnlyList<ProcessMemoryInfo> LatestProcesses { get; private set; } = [];
     public IReadOnlyList<LeakInvestigationCase> ActiveInvestigations { get; private set; } = [];
+    public PoolTagSnapshot LatestPoolTagSnapshot => _poolTagCollector.Latest;
     public SelfDiagnosticMetrics? SelfMetrics { get; private set; }
     public WindowsProcessCollector ProcessCollector => _procCollector;
     public WindowsSystemMemoryCollector SystemCollector => _sysCollector;
@@ -430,6 +434,67 @@ public sealed class LiveMemoryMonitoringEngine
     }
 
     public IReadOnlyList<SystemMemoryTelemetry> GetHistory(int maxCount = 120) => _history.GetRecent(maxCount);
+
+    public IReadOnlyList<PoolTagTrend> GetPoolTagTrends()
+    {
+        lock (_poolTagLock)
+        {
+            var samples = _poolTagHistory.Where(s => s.IsAvailable)
+                .TakeLast(60)
+                .ToList();
+            if (samples.Count == 0) return [];
+
+            var first = samples[0];
+            var latest = samples[^1];
+            var baselineByTag = first.Tags.ToDictionary(t => t.Tag, StringComparer.Ordinal);
+            var tagSeries = samples.Select(s => s.Tags.ToDictionary(t => t.Tag, StringComparer.Ordinal)).ToList();
+            var results = new List<PoolTagTrend>();
+
+            foreach (var current in latest.Tags
+                .OrderByDescending(t => t.NonpagedBytes + t.PagedBytes)
+                .Take(30))
+            {
+                baselineByTag.TryGetValue(current.Tag, out var baseline);
+                ulong baselineNp = baseline?.NonpagedBytes ?? 0;
+                ulong baselinePaged = baseline?.PagedBytes ?? 0;
+                long npDelta = ToSignedDelta(current.NonpagedBytes, baselineNp);
+                long pagedDelta = ToSignedDelta(current.PagedBytes, baselinePaged);
+                int risingSteps = 0;
+                for (int i = 1; i < tagSeries.Count; i++)
+                {
+                    ulong previous = tagSeries[i - 1].TryGetValue(current.Tag, out var prev) ? prev.NonpagedBytes : 0;
+                    ulong next = tagSeries[i].TryGetValue(current.Tag, out var value) ? value.NonpagedBytes : 0;
+                    if (next > previous) risingSteps++;
+                }
+
+                bool growing = samples.Count >= 6 && npDelta >= 64L * 1024 * 1024 &&
+                    risingSteps >= Math.Ceiling((samples.Count - 1) * 0.75);
+                results.Add(new PoolTagTrend(
+                    current.Tag,
+                    current.DriverHint,
+                    current.NonpagedBytes,
+                    current.PagedBytes,
+                    npDelta,
+                    pagedDelta,
+                    samples.Count,
+                    latest.TimestampUtc - first.TimestampUtc,
+                    growing));
+            }
+
+            return results.OrderByDescending(t => t.IsGrowing)
+                .ThenByDescending(t => t.NonpagedDeltaBytes)
+                .ThenByDescending(t => t.CurrentNonpagedBytes)
+                .Take(12)
+                .ToArray();
+        }
+    }
+
+    private static long ToSignedDelta(ulong current, ulong baseline)
+    {
+        if (current >= baseline) return (long)Math.Min((ulong)long.MaxValue, current - baseline);
+        ulong decrease = Math.Min((ulong)long.MaxValue, baseline - current);
+        return -(long)decrease;
+    }
 
     public IReadOnlyList<MemoryAlert> GetAlerts()
     {
@@ -466,6 +531,17 @@ public sealed class LiveMemoryMonitoringEngine
         var sw = System.Diagnostics.Stopwatch.StartNew();
 
         var sys = _sysCollector.Collect();
+        var poolTags = _poolTagCollector.Collect(sys.TimestampUtc);
+        lock (_poolTagLock)
+        {
+            if (poolTags.TimestampUtc != DateTimeOffset.MinValue &&
+                (_poolTagHistory.Count == 0 || _poolTagHistory[^1].TimestampUtc != poolTags.TimestampUtc))
+            {
+                _poolTagHistory.Add(poolTags);
+                DateTimeOffset cutoff = poolTags.TimestampUtc - TimeSpan.FromMinutes(10);
+                _poolTagHistory.RemoveAll(s => s.TimestampUtc < cutoff);
+            }
+        }
         var procs = _procCollector.CollectProcesses();
         var cases = _leakEngine.AnalyzeSample(sys, procs);
 

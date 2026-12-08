@@ -3543,6 +3543,53 @@ public sealed class RamyxenMainWindow : Window
         if (MemoryExhaustionAndLeakEngine.HasElevatedKernelPool(pressureTelemetry))
             left.Children.Add(MakeInfoBanner(loc.GetString("leak.exhaustion.kernelPoolDetails"), _semOrange));
 
+        if (privacyCapture)
+        {
+            left.Children.Add(MakeInfoBanner(loc.GetString("leak.poolTagsPrivacy"), _accentCyan));
+        }
+        else
+        {
+            var poolSnapshot = _host.Monitor.LatestPoolTagSnapshot;
+            var poolTagTrends = _host.Monitor.GetPoolTagTrends();
+            string poolStatus = !poolSnapshot.IsAvailable
+                ? loc.GetString("leak.poolTagsUnavailable")
+                : poolTagTrends.Any(t => t.SampleCount >= 6)
+                    ? loc.GetString("leak.poolTagsLive")
+                    : loc.GetString("leak.poolTagsCollecting");
+            left.Children.Add(MakeZoneHeader(loc.GetString("leak.poolTagsTitle"), poolStatus));
+
+            if (!poolSnapshot.IsAvailable)
+            {
+                left.Children.Add(MakeInfoBanner(loc.GetString("leak.poolTagsUnavailableDetails"), _textMuted));
+            }
+            else if (poolTagTrends.Count == 0)
+            {
+                left.Children.Add(MakeInfoBanner(loc.GetString("leak.poolTagsNoData"), _textMuted));
+            }
+            else
+            {
+                foreach (var trend in poolTagTrends.Take(8))
+                {
+                    string driverHint = string.IsNullOrWhiteSpace(trend.DriverHint)
+                        ? loc.GetString("leak.poolTagUnmapped")
+                        : trend.DriverHint;
+                    string trendLabel = trend.IsGrowing
+                        ? loc.GetString("leak.poolTagGrowing")
+                        : trend.SampleCount < 6
+                            ? loc.GetString("leak.poolTagsCollecting")
+                            : loc.GetString("leak.poolTagObserved");
+                    string evidence = $"{loc.GetString("system.memory.nonpagedPool")}: {loc.IsolateTechnicalToken(FmtBytes(trend.CurrentNonpagedBytes))} (Δ {loc.IsolateTechnicalToken(FmtDelta(trend.NonpagedDeltaBytes))})\n" +
+                        $"{loc.GetString("system.memory.pagedPool")}: {loc.IsolateTechnicalToken(FmtBytes(trend.CurrentPagedBytes))} (Δ {loc.IsolateTechnicalToken(FmtDelta(trend.PagedDeltaBytes))})\n" +
+                        $"{loc.GetString("leak.poolTagSamples")}: {loc.IsolateTechnicalToken(FmtNum(trend.SampleCount))} · {loc.IsolateTechnicalToken(FmtNum((long)trend.Window.TotalSeconds))} s";
+                    left.Children.Add(MakeTopologyCard(
+                        $"{trend.Tag} · {trendLabel}",
+                        driverHint,
+                        evidence,
+                        trend.IsGrowing ? _semCrimson : _accentCyan));
+                }
+            }
+        }
+
         var suspects = investigations
             .Where(c => c.SampleCount >= 4 && c.Classification is not LeakClassification.NormalGrowth)
             .OrderByDescending(c => c.Classification)

@@ -69,6 +69,35 @@ public sealed record PhysicalPageListTelemetry(
     bool HasExactKernelLists,
     DataSourceProvenance Provenance);
 
+/// <summary>One system-wide pool-tag counter snapshot. Pool-tag data is best-effort because Windows exposes it through an internal NT query.</summary>
+public sealed record PoolTagMemoryInfo(
+    string Tag,
+    uint PagedAllocations,
+    uint PagedFrees,
+    ulong PagedBytes,
+    uint NonpagedAllocations,
+    uint NonpagedFrees,
+    ulong NonpagedBytes,
+    string DriverHint);
+
+public sealed record PoolTagSnapshot(
+    DateTimeOffset TimestampUtc,
+    bool IsAvailable,
+    string StatusMessage,
+    IReadOnlyList<PoolTagMemoryInfo> Tags,
+    DataSourceProvenance Provenance);
+
+public sealed record PoolTagTrend(
+    string Tag,
+    string DriverHint,
+    ulong CurrentNonpagedBytes,
+    ulong CurrentPagedBytes,
+    long NonpagedDeltaBytes,
+    long PagedDeltaBytes,
+    int SampleCount,
+    TimeSpan Window,
+    bool IsGrowing);
+
 public enum AppThemeMode
 {
     Dark,

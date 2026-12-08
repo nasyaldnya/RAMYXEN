@@ -1,0 +1,54 @@
+name: Windows Application Build
+
+on:
+  push:
+    branches: [main, "chore/**", "feature/**", "fix/**", "codex/**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-win-x64:
+    name: Build RAMYXEN for Windows x64
+    runs-on: windows-2022
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up pinned .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.404
+          cache: true
+          cache-dependency-path: "**/*.csproj"
+
+      - name: Build native C++ engine
+        shell: cmd
+        run: src\RAMYXEN.Native\build_native.cmd
+
+      - name: Publish self-contained WinUI application
+        shell: pwsh
+        run: >-
+          dotnet publish src/RAMYXEN.App/RAMYXEN.App.csproj
+          --configuration Release
+          --runtime win-x64
+          --self-contained true
+          -p:SourceRevisionId=${{ github.sha }}
+          -p:DebugType=None
+          -p:DebugSymbols=false
+          --output artifacts/ci/RAMYXEN-Portable-win-x64
+
+      - name: Package portable build
+        shell: pwsh
+        run: Compress-Archive -Path 'artifacts/ci/RAMYXEN-Portable-win-x64/*' -DestinationPath 'artifacts/ci/RAMYXEN-Portable-win-x64.zip' -CompressionLevel Optimal
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: RAMYXEN-win-x64-${{ github.sha }}
+          path: artifacts/ci/RAMYXEN-Portable-win-x64.zip
+          if-no-files-found: error
+          retention-days: 7

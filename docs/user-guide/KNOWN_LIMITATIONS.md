@@ -23,6 +23,9 @@ RAMYXEN never fabricates kernel or hardware telemetry when a Windows API boundar
 
 ## 2. Specific Technical Boundaries
 
+### 2.0 Kernel Pool-Tag Attribution
+RAMYXEN samples current paged/nonpaged bytes by four-character pool tag through `NtQuerySystemInformation(SystemPoolTagInformation)`. Microsoft documents `NtQuerySystemInformation` as an internal interface whose structures can change across Windows releases, so the collector is best-effort and reports `UNAVAILABLE` on failed or invalid responses. The optional `pooltag.txt` mapping identifies known components only; an unmapped or shared tag is not proof of a specific driver, and the current feature does not collect allocation call stacks.
+
 ### 2.1 Protected Process Light (PPL) & Antimalware Processes
 Even when running `RAMYXEN.exe` elevated as Administrator, Windows Kernel Patch Protection and Protected Process Light (`PPL`, e.g., `MsMpEng.exe`, `csrss.exe`, `lsass.exe` with RunAsPPL) restrict `PROCESS_VM_READ` and `VirtualQueryEx`. RAMYXEN reports summary counters safely and returns `RAMYXEN_ERR_ACCESS_DENIED` honestly on virtual-region enumeration without fabricating data.
 
