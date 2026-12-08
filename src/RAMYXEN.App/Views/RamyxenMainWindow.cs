@@ -3585,7 +3585,8 @@ public sealed class RamyxenMainWindow : Window
                         $"{trend.Tag} · {trendLabel}",
                         driverHint,
                         evidence,
-                        trend.IsGrowing ? _semCrimson : _accentCyan));
+                        trend.IsGrowing ? _semCrimson : _accentCyan,
+                        () => Navigate("physical-overview")));
                 }
             }
         }
