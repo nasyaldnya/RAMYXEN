@@ -27,6 +27,7 @@ using RAMYXEN.ETW;
 using RAMYXEN.Forensics;
 using RAMYXEN.Infrastructure.Windows;
 using RAMYXEN.Localization.Services;
+using RAMYXEN.Memory.Engine;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.Graphics.Imaging;
 using Windows.Storage.Streams;
@@ -334,6 +335,21 @@ public sealed class RamyxenMainWindow : Window
 
     private string FmtBytes(ulong bytes) =>
         UnitFormatter.FormatBytes(bytes, _host.Settings.Current.UseBinaryUnits, _host.Localization.CurrentCulture);
+
+    private static string GetExhaustionLabel(ILocalizationService loc, MemoryExhaustionKind kind) => kind switch
+    {
+        MemoryExhaustionKind.None => loc.GetString("leak.exhaustion.none"),
+        MemoryExhaustionKind.PhysicalRamPressure => loc.GetString("leak.exhaustion.physicalRamPressure"),
+        MemoryExhaustionKind.AvailableMemoryDepletion => loc.GetString("leak.exhaustion.availableMemoryDepletion"),
+        MemoryExhaustionKind.SystemCommitExhaustion => loc.GetString("leak.exhaustion.systemCommitExhaustion"),
+        MemoryExhaustionKind.PageFilePressure => loc.GetString("leak.exhaustion.pageFilePressure"),
+        MemoryExhaustionKind.ProcessCommitGrowth => loc.GetString("leak.exhaustion.processCommitGrowth"),
+        MemoryExhaustionKind.KernelPoolExhaustion => loc.GetString("leak.exhaustion.kernelPoolExhaustion"),
+        MemoryExhaustionKind.DriverMemoryGrowth => loc.GetString("leak.exhaustion.driverMemoryGrowth"),
+        MemoryExhaustionKind.AllocationFailureRisk => loc.GetString("leak.exhaustion.allocationFailureRisk"),
+        MemoryExhaustionKind.ExcessiveMemoryRetention => loc.GetString("leak.exhaustion.excessiveMemoryRetention"),
+        _ => kind.ToString()
+    };
 
     private string FmtDelta(long deltaBytes) =>
         UnitFormatter.FormatSignedDeltaBytes(deltaBytes, _host.Localization.CurrentCulture);
@@ -2346,7 +2362,7 @@ public sealed class RamyxenMainWindow : Window
         {
             if (App.PrivacySafeCapture)
             {
-                _statusRightText.Text = $"{loc.GetString("system.memory.inUse")}: {loc.IsolateTechnicalToken("10.00 GiB / 32.00 GiB (31%)")}  |  {loc.GetString("system.memory.committed")}: {loc.IsolateTechnicalToken("16.00 GiB / 32.00 GiB")}  |  {loc.GetString("status.selfWs")}: {loc.IsolateTechnicalToken("128.0 MiB (100ms)")}";
+                _statusRightText.Text = $"{loc.GetString("system.memory.inUse")}: {loc.IsolateTechnicalToken("29.60 GiB / 32.00 GiB (93%)")}  |  {loc.GetString("system.memory.committed")}: {loc.IsolateTechnicalToken("54.70 GiB / 57.80 GiB")}  |  {loc.GetString("status.selfWs")}: {loc.IsolateTechnicalToken("128.0 MiB (100ms)")}";
                 return;
             }
             string selfWs = self != null ? loc.IsolateTechnicalToken(FmtBytes(self.SelfWorkingSetBytes)) : "—";
@@ -2562,9 +2578,7 @@ public sealed class RamyxenMainWindow : Window
         // RIGHT: Live Exhaustion/Leak Triage & Top Consumers with Official Windows Process Icons
         var rightZone = MakeSeamZone();
         var exhaustion = _host.Monitor.LeakEngine.DetectSystemExhaustion(sys);
-        string exhaustionLabel = exhaustion == MemoryExhaustionKind.None
-            ? loc.GetString("leak.exhaustion.none")
-            : exhaustion.ToString().ToUpperInvariant();
+        string exhaustionLabel = GetExhaustionLabel(loc, exhaustion);
         rightZone.Children.Add(MakeZoneHeader(loc.GetString("overview.exhaustionTriage"), exhaustionLabel));
 
         foreach (var inv in _host.Monitor.ActiveInvestigations.Take(3))
@@ -3477,18 +3491,30 @@ public sealed class RamyxenMainWindow : Window
         split.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.2, GridUnitType.Star) });
 
         var left = MakeSeamZone();
-        var exhaustion = _host.Monitor.LeakEngine.DetectSystemExhaustion(sys);
+        var pressureTelemetry = privacyCapture
+            ? sys with
+            {
+                TotalPhysicalBytes = 32UL * 1024 * 1024 * 1024,
+                InUsePhysicalBytes = (ulong)(29.6 * 1024 * 1024 * 1024),
+                AvailablePhysicalBytes = (ulong)(1.3 * 1024 * 1024 * 1024),
+                CommitTotalBytes = (ulong)(54.7 * 1024 * 1024 * 1024),
+                CommitLimitBytes = (ulong)(57.8 * 1024 * 1024 * 1024),
+                KernelNonpagedBytes = (ulong)(2.8 * 1024 * 1024 * 1024),
+                MemoryLoadPercent = 93
+            }
+            : sys;
+        var exhaustion = _host.Monitor.LeakEngine.DetectSystemExhaustion(pressureTelemetry);
         int readyCases = investigations.Count(c => c.SampleCount >= 4);
-        string status = readyCases == 0
-            ? loc.GetString("leak.baselineCollecting")
-            : exhaustion == MemoryExhaustionKind.None ? loc.GetString("leak.exhaustion.none") : exhaustion.ToString().ToUpperInvariant();
+        string status = exhaustion != MemoryExhaustionKind.None
+            ? GetExhaustionLabel(loc, exhaustion)
+            : readyCases == 0 ? loc.GetString("leak.baselineCollecting") : loc.GetString("leak.exhaustion.none");
         left.Children.Add(MakeZoneHeader(loc.GetString("navigation.alerts"), status));
         left.Children.Add(MakeInfoBanner(loc.GetString("leak.investigationIntro"), _accentCyan));
 
         var systemSummary = new StackPanel { Spacing = 4, Margin = new Thickness(0, 0, 0, 10) };
         systemSummary.Children.Add(new TextBlock
         {
-            Text = $"{loc.GetString("system.memory.committed")}: {loc.IsolateTechnicalToken(privacyCapture ? "16.00 GiB" : FmtBytes(sys.CommitTotalBytes))} / {loc.IsolateTechnicalToken(privacyCapture ? "32.00 GiB" : FmtBytes(sys.CommitLimitBytes))}",
+            Text = $"{loc.GetString("system.memory.committed")}: {loc.IsolateTechnicalToken(privacyCapture ? "54.70 GiB" : FmtBytes(sys.CommitTotalBytes))} / {loc.IsolateTechnicalToken(privacyCapture ? "57.80 GiB" : FmtBytes(sys.CommitLimitBytes))}",
             FontFamily = _fontMono,
             FontSize = 14,
             FontWeight = FontWeights.SemiBold,
@@ -3496,7 +3522,7 @@ public sealed class RamyxenMainWindow : Window
         });
         systemSummary.Children.Add(new TextBlock
         {
-            Text = $"{loc.GetString("system.memory.inUse")}: {loc.IsolateTechnicalToken(privacyCapture ? "10.00 GiB" : FmtBytes(sys.InUsePhysicalBytes))} / {loc.IsolateTechnicalToken(privacyCapture ? "32.00 GiB" : FmtBytes(sys.TotalPhysicalBytes))} · {loc.GetString("system.memory.available")}: {loc.IsolateTechnicalToken(privacyCapture ? "22.00 GiB" : FmtBytes(sys.AvailablePhysicalBytes))}",
+            Text = $"{loc.GetString("system.memory.inUse")}: {loc.IsolateTechnicalToken(privacyCapture ? "29.60 GiB" : FmtBytes(sys.InUsePhysicalBytes))} / {loc.IsolateTechnicalToken(privacyCapture ? "32.00 GiB" : FmtBytes(sys.TotalPhysicalBytes))} · {loc.GetString("system.memory.available")}: {loc.IsolateTechnicalToken(privacyCapture ? "1.30 GiB" : FmtBytes(sys.AvailablePhysicalBytes))}",
             FontFamily = _fontMono,
             FontSize = 12,
             Foreground = _textSecondary
@@ -3508,6 +3534,14 @@ public sealed class RamyxenMainWindow : Window
             Foreground = _textSecondary
         });
         left.Children.Add(systemSummary);
+        left.Children.Add(MakeLedgerRow(
+            loc.GetString("system.memory.nonpagedPool"),
+            loc.IsolateTechnicalToken(privacyCapture ? "2.80 GiB" : FmtBytes(sys.KernelNonpagedBytes)),
+            MemoryExhaustionAndLeakEngine.HasElevatedKernelPool(pressureTelemetry) ? _semCrimson : _semOrange));
+        if (exhaustion is MemoryExhaustionKind.SystemCommitExhaustion or MemoryExhaustionKind.AllocationFailureRisk)
+            left.Children.Add(MakeInfoBanner(loc.GetString("leak.exhaustion.systemCommitDetails"), _semCrimson));
+        if (MemoryExhaustionAndLeakEngine.HasElevatedKernelPool(pressureTelemetry))
+            left.Children.Add(MakeInfoBanner(loc.GetString("leak.exhaustion.kernelPoolDetails"), _semOrange));
 
         var suspects = investigations
             .Where(c => c.SampleCount >= 4 && c.Classification is not LeakClassification.NormalGrowth)

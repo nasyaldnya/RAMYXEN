@@ -9,9 +9,9 @@
 ### **洞察每一字节。**
 **Windows 原生内存智能、检查、分析、诊断与取证平台**
 
-**支持平台：** Windows 11 (`x64`，Build 22000+) &nbsp;|&nbsp; **版本：** `v1.2.0` &nbsp;|&nbsp; **技术栈：** WinUI 3 · Windows App SDK 2.7 · .NET 10 LTS · C++20 原生引擎 (ABI `v102`) + 隔离进程 `RAMYXEN.HeapWorker.exe` &nbsp;|&nbsp; **界面语言：** English · العربية (RTL) · 简体中文 · 日本語
+**支持平台：** Windows 11 (`x64`，Build 22000+) &nbsp;|&nbsp; **版本：** `v1.2.1` &nbsp;|&nbsp; **技术栈：** WinUI 3 · Windows App SDK 2.7 · .NET 10 LTS · C++20 原生引擎 (ABI `v102`) + 隔离进程 `RAMYXEN.HeapWorker.exe` &nbsp;|&nbsp; **界面语言：** English · العربية (RTL) · 简体中文 · 日本語
 
-[**发布说明 (v1.2.0)**](docs/release/v1.2.0/RELEASE_NOTES.md) &nbsp;·&nbsp; [**系统架构**](docs/architecture/ARCHITECTURE.md) &nbsp;·&nbsp; [**用户指南**](docs/user-guide/USER_GUIDE.md) &nbsp;·&nbsp; [**已知限制**](docs/user-guide/KNOWN_LIMITATIONS.md) &nbsp;·&nbsp; [**参与贡献**](CONTRIBUTING.md)
+[**发布说明 (v1.2.1)**](docs/release/v1.2.1/RELEASE_NOTES.md) &nbsp;·&nbsp; [**系统架构**](docs/architecture/ARCHITECTURE.md) &nbsp;·&nbsp; [**用户指南**](docs/user-guide/USER_GUIDE.md) &nbsp;·&nbsp; [**已知限制**](docs/user-guide/KNOWN_LIMITATIONS.md) &nbsp;·&nbsp; [**参与贡献**](CONTRIBUTING.md)
 
 </div>
 
@@ -88,10 +88,10 @@ RAMYXEN 启动后直接进入**内存泄漏调查**。它持续比较进程私�
 
 | 语言代码 | 语言 | 书写方向 | 完整度 |
 |---|---|---|---|
-| `en-US` | English | LTR | `581 / 581` (`100.0%`) |
-| `ar-SA` | العربية（阿拉伯语） | RTL (LRI+LRM 双向隔离) | `581 / 581` (`100.0%`) |
-| `zh-CN` | 简体中文 | LTR (`Microsoft YaHei UI`) | `581 / 581` (`100.0%`) |
-| `ja-JP` | 日本語（日语） | LTR (`Yu Gothic UI`) | `581 / 581` (`100.0%`) |
+| `en-US` | English | LTR | `592 / 592` (`100.0%`) |
+| `ar-SA` | العربية（阿拉伯语） | RTL (LRI+LRM 双向隔离) | `592 / 592` (`100.0%`) |
+| `zh-CN` | 简体中文 | LTR (`Microsoft YaHei UI`) | `592 / 592` (`100.0%`) |
+| `ja-JP` | 日本語（日语） | LTR (`Yu Gothic UI`) | `592 / 592` (`100.0%`) |
 
 ---
 

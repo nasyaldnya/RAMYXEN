@@ -1,7 +1,7 @@
 # RAMYXEN — User Guide & Analytical Workspaces Manual
 
 **Tagline:** *Understand Every Byte.*  
-**Version:** `1.2.0`
+**Version:** `1.2.1`
 
 ---
 

@@ -256,6 +256,21 @@ try
             CommitLimitBytes = 36UL * 1024 * 1024 * 1024
         };
         AssertTrue(systemPressureEngine.DetectSystemExhaustion(commitPressureSys) == MemoryExhaustionKind.AllocationFailureRisk, "97% Commit charge must trigger AllocationFailureRisk");
+
+        // Task Manager-like report: near-limit commit and elevated nonpaged pool must both be surfaced.
+        var screenshotPressureSys = highStandbySys with
+        {
+            InUsePhysicalBytes = (ulong)(29.6 * 1024 * 1024 * 1024),
+            AvailablePhysicalBytes = (ulong)(1.3 * 1024 * 1024 * 1024),
+            CommitTotalBytes = (ulong)(54.7 * 1024 * 1024 * 1024),
+            CommitLimitBytes = (ulong)(57.8 * 1024 * 1024 * 1024),
+            KernelNonpagedBytes = (ulong)(2.8 * 1024 * 1024 * 1024),
+            MemoryLoadPercent = 96
+        };
+        AssertTrue(systemPressureEngine.DetectSystemExhaustion(screenshotPressureSys) == MemoryExhaustionKind.SystemCommitExhaustion,
+            "Task Manager-like 94.6% commit pressure must be detected before process baselines are ready");
+        AssertTrue(MemoryExhaustionAndLeakEngine.HasElevatedKernelPool(screenshotPressureSys),
+            "Task Manager-like 2.8 GiB nonpaged pool must be flagged independently of commit pressure");
     });
 
     // 12-14. WINDOWS INTERNALS & C++20 NATIVE INTEROP TESTS
@@ -504,7 +519,7 @@ try
         AssertTrue(rawPdf.Contains($"startxref\n{xrefIdx}\n%%EOF"), $"startxref does not match exact xref byte offset {xrefIdx}");
     });
 
-    Check("24. Source Localization Audit: RamyxenMainWindow.cs uses LocalizationService across all workspaces & all 581 keys resolve", () =>
+    Check("24. Source Localization Audit: RamyxenMainWindow.cs uses LocalizationService across all workspaces & all 592 keys resolve", () =>
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "RAMYXEN.sln")))
@@ -875,8 +890,8 @@ try
         }
     });
 
-    // 31. OFFICIAL ICO (7 FRAMES), MANIFEST (1.2.0.0 + PerMonitorV2) & COMPILED RAMYXEN.EXE PE RESOURCES
-    Check("31. RAMYXEN.ico (7 frames), app.manifest (1.2.0.0 + PerMonitorV2) & compiled RAMYXEN.exe PE RT_GROUP_ICON + RT_MANIFEST verified", () =>
+    // 31. OFFICIAL ICO (7 FRAMES), MANIFEST (1.2.1.0 + PerMonitorV2) & COMPILED RAMYXEN.EXE PE RESOURCES
+    Check("31. RAMYXEN.ico (7 frames), app.manifest (1.2.1.0 + PerMonitorV2) & compiled RAMYXEN.exe PE RT_GROUP_ICON + RT_MANIFEST verified", () =>
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "RAMYXEN.sln")))
@@ -896,12 +911,12 @@ try
 
         string manifestXml = File.ReadAllText(manifestPath);
         AssertTrue(manifestXml.Contains("PerMonitorV2", StringComparison.Ordinal), "app.manifest missing PerMonitorV2 DPI awareness");
-        AssertTrue(manifestXml.Contains("version=\"1.2.0.0\"", StringComparison.Ordinal), "app.manifest assemblyIdentity version must be 1.2.0.0");
+        AssertTrue(manifestXml.Contains("version=\"1.2.1.0\"", StringComparison.Ordinal), "app.manifest assemblyIdentity version must be 1.2.1.0");
 
         // Inspect compiled Release RAMYXEN.exe PE resources (RT_GROUP_ICON=14, RT_MANIFEST=24) — NEVER silently skip
         string[] candidateExes =
         [
-            Path.Combine(repoRoot, "artifacts", "release-v1.2.0-candidate", "RAMYXEN-Portable-win-x64", "RAMYXEN.exe"),
+            Path.Combine(repoRoot, "artifacts", "release-v1.2.1-candidate", "RAMYXEN-Portable-win-x64", "RAMYXEN.exe"),
             Path.Combine(repoRoot, "src", "RAMYXEN.App", "bin", "Release", "net10.0-windows10.0.22621.0", "win-x64", "RAMYXEN.exe"),
             Path.Combine(repoRoot, "src", "RAMYXEN.App", "bin", "x64", "Release", "net10.0-windows10.0.22621.0", "win-x64", "RAMYXEN.exe")
         ];
@@ -998,7 +1013,7 @@ try
     Check("37. DiagnosticRuntimeState defaults to semver without hardcoded '-post-remediation' suffix", () =>
     {
         var st = new DiagnosticRuntimeState();
-        AssertTrue(!st.AppVersion.Contains("post-remediation", StringComparison.OrdinalIgnoreCase) && st.AppVersion == "1.2.0",
+        AssertTrue(!st.AppVersion.Contains("post-remediation", StringComparison.OrdinalIgnoreCase) && st.AppVersion == "1.2.1",
             $"Unexpected AppVersion: {st.AppVersion}");
     });
 

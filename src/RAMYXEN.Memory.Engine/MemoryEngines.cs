@@ -59,8 +59,7 @@ public sealed class MemoryExhaustionAndLeakEngine
             return MemoryExhaustionKind.AvailableMemoryDepletion;
 
         // 4. Kernel Nonpaged Pool exhaustion (> 2 GiB or > 15% of total physical RAM)
-        if (sys.KernelNonpagedBytes > (2048UL * 1024 * 1024) ||
-            (sys.TotalPhysicalBytes > 0 && (double)sys.KernelNonpagedBytes / sys.TotalPhysicalBytes > 0.15))
+        if (HasElevatedKernelPool(sys))
             return MemoryExhaustionKind.KernelPoolExhaustion;
 
         // 5. Driver / Kernel Pool sustained growth across history samples
@@ -81,6 +80,10 @@ public sealed class MemoryExhaustionAndLeakEngine
 
         return MemoryExhaustionKind.None;
     }
+
+    public static bool HasElevatedKernelPool(SystemMemoryTelemetry sys) =>
+        sys.KernelNonpagedBytes > (2048UL * 1024 * 1024) ||
+        (sys.TotalPhysicalBytes > 0 && (double)sys.KernelNonpagedBytes / sys.TotalPhysicalBytes > 0.15);
 
     private bool HasSustainedKernelPoolGrowth()
     {

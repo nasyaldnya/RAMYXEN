@@ -14,7 +14,7 @@
     <PublishSingleFile>true</PublishSingleFile>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
-    <PayloadZipPath Condition="'$(PayloadZipPath)' == ''">..\..\artifacts\release-v1.2.0-candidate\RAMYXEN-Portable-win-x64.zip</PayloadZipPath>
+    <PayloadZipPath Condition="'$(PayloadZipPath)' == ''">..\..\artifacts\release-v1.2.1-candidate\RAMYXEN-Portable-win-x64.zip</PayloadZipPath>
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="$(PayloadZipPath)" LogicalName="RAMYXEN-Portable-win-x64.zip" Condition="Exists('$(PayloadZipPath)')" />
