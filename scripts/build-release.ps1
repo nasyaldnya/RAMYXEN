@@ -10,7 +10,7 @@
 #>
 [CmdletBinding()]
 param(
-    [string]$OutputRoot = "artifacts\release-v1.2.1-candidate",
+    [string]$OutputRoot = "artifacts\release-v1.2.2-candidate",
     [switch]$SkipNative,
     [switch]$RunTests
 )
@@ -38,6 +38,8 @@ try {
 
     $sha = (git rev-parse HEAD).Trim()
     $branch = (git branch --show-current).Trim()
+    [xml]$buildProps = Get-Content (Join-Path $repoRoot "Directory.Build.props")
+    $releaseVersion = $buildProps.Project.PropertyGroup.Version
     $buildUtc = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
     $outFull = Join-Path $repoRoot $OutputRoot
     if (Test-Path $outFull) { Remove-Item $outFull -Recurse -Force }
@@ -95,9 +97,9 @@ try {
     $setupSize = (Get-Item $setupOut).Length
     $zipSize = (Get-Item $portableZip).Length
     @(
-        "# RAMYXEN v1.2.1 - Release Build Notes"
+        "# RAMYXEN v$releaseVersion - Release Build Notes"
         ""
-        "- **Version:** ``1.2.1``"
+        "- **Version:** ``$releaseVersion``"
         "- **Target OS:** Windows 11 (x64, Build 22000+)"
         "- **Branch:** ``$branch``"
         "- **Commit:** ``$sha``"
@@ -106,7 +108,7 @@ try {
         "- **Embedded .NET Runtime:** ``Microsoft.NETCore.App $embeddedRuntime`` (Self-Contained ``win-x64``)"
         "- **Windows App SDK:** ``2.7.0`` (Self-Contained, Unpackaged)"
         "- **Native Engine:** C++20 static CRT (``/MT``, ``/guard:cf``, ``/Brepro``)"
-        "- **Supported Locales:** ``en-US``, ``ar-SA``, ``zh-CN``, ``ja-JP`` (592 keys each, 100%)"
+        "- **Supported Locales:** ``en-US``, ``ar-SA``, ``zh-CN``, ``ja-JP`` (603 keys each, 100%)"
         ""
         "## Deliverables & SHA-256 Checksums"
         ""

@@ -9,9 +9,9 @@
 ### **すべてのバイトを理解する。**
 **Windows ネイティブ メモリインテリジェンス・検査・解析・診断・フォレンジックプラットフォーム**
 
-**対応環境:** Windows 11 (`x64`, Build 22000+) &nbsp;|&nbsp; **バージョン:** `v1.2.1` &nbsp;|&nbsp; **技術構成:** WinUI 3 · Windows App SDK 2.7 · .NET 10 LTS · C++20 ネイティブエンジン (ABI `v102`) + 分離プロセス `RAMYXEN.HeapWorker.exe` &nbsp;|&nbsp; **対応言語:** English · العربية (RTL) · 简体中文 · 日本語
+**対応環境:** Windows 11 (`x64`, Build 22000+) &nbsp;|&nbsp; **バージョン:** `v1.2.2` &nbsp;|&nbsp; **技術構成:** WinUI 3 · Windows App SDK 2.7 · .NET 10 LTS · C++20 ネイティブエンジン (ABI `v102`) + 分離プロセス `RAMYXEN.HeapWorker.exe` &nbsp;|&nbsp; **対応言語:** English · العربية (RTL) · 简体中文 · 日本語
 
-[**リリースノート (v1.2.1)**](docs/release/v1.2.1/RELEASE_NOTES.md) &nbsp;·&nbsp; [**アーキテクチャ**](docs/architecture/ARCHITECTURE.md) &nbsp;·&nbsp; [**ユーザーガイド**](docs/user-guide/USER_GUIDE.md) &nbsp;·&nbsp; [**既知の制限**](docs/user-guide/KNOWN_LIMITATIONS.md) &nbsp;·&nbsp; [**コントリビュート**](CONTRIBUTING.md)
+[**リリースノート (v1.2.2)**](docs/release/v1.2.2/RELEASE_NOTES.md) &nbsp;·&nbsp; [**アーキテクチャ**](docs/architecture/ARCHITECTURE.md) &nbsp;·&nbsp; [**ユーザーガイド**](docs/user-guide/USER_GUIDE.md) &nbsp;·&nbsp; [**既知の制限**](docs/user-guide/KNOWN_LIMITATIONS.md) &nbsp;·&nbsp; [**コントリビュート**](CONTRIBUTING.md)
 
 </div>
 
@@ -88,10 +88,10 @@ RAMYXEN は**メモリリーク調査**を最初に表示します。プロセ�
 
 | ロケール | 言語 | 方向 | 翻訳率 |
 |---|---|---|---|
-| `en-US` | English | LTR | `592 / 592` (`100.0%`) |
-| `ar-SA` | العربية（アラビア語） | RTL (LRI+LRM 制御) | `592 / 592` (`100.0%`) |
-| `zh-CN` | 简体中文（簡体字中国語） | LTR (`Microsoft YaHei UI`) | `592 / 592` (`100.0%`) |
-| `ja-JP` | 日本語 | LTR (`Yu Gothic UI`) | `592 / 592` (`100.0%`) |
+| `en-US` | English | LTR | `603 / 603` (`100.0%`) |
+| `ar-SA` | العربية（アラビア語） | RTL (LRI+LRM 制御) | `603 / 603` (`100.0%`) |
+| `zh-CN` | 简体中文（簡体字中国語） | LTR (`Microsoft YaHei UI`) | `603 / 603` (`100.0%`) |
+| `ja-JP` | 日本語 | LTR (`Yu Gothic UI`) | `603 / 603` (`100.0%`) |
 
 ---
 

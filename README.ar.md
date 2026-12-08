@@ -9,9 +9,9 @@
 ### **افهم كل بايت.**
 **منصة أصلية لذكاء وفحص وتحليل وتشخيص الذاكرة والتحليل الجنائي على Windows**
 
-**النظام المدعوم:** Windows 11 (`x64`، إصدار 22000+) &nbsp;|&nbsp; **الإصدار:** `v1.2.1` &nbsp;|&nbsp; **البنية التقنية:** WinUI 3 · Windows App SDK 2.7 · .NET 10 LTS · محرك C++20 أصلي (ABI `v102`) + عامل كومة معزول `RAMYXEN.HeapWorker.exe` &nbsp;|&nbsp; **اللغات:** English · العربية (RTL) · 简体中文 · 日本語
+**النظام المدعوم:** Windows 11 (`x64`، إصدار 22000+) &nbsp;|&nbsp; **الإصدار:** `v1.2.2` &nbsp;|&nbsp; **البنية التقنية:** WinUI 3 · Windows App SDK 2.7 · .NET 10 LTS · محرك C++20 أصلي (ABI `v102`) + عامل كومة معزول `RAMYXEN.HeapWorker.exe` &nbsp;|&nbsp; **اللغات:** English · العربية (RTL) · 简体中文 · 日本語
 
-[**ملاحظات الإصدار (v1.2.1)**](docs/release/v1.2.1/RELEASE_NOTES.md) &nbsp;·&nbsp; [**المعمارية**](docs/architecture/ARCHITECTURE.md) &nbsp;·&nbsp; [**دليل المستخدم**](docs/user-guide/USER_GUIDE.md) &nbsp;·&nbsp; [**القيود المعروفة**](docs/user-guide/KNOWN_LIMITATIONS.md) &nbsp;·&nbsp; [**المساهمة**](CONTRIBUTING.md)
+[**ملاحظات الإصدار (v1.2.2)**](docs/release/v1.2.2/RELEASE_NOTES.md) &nbsp;·&nbsp; [**المعمارية**](docs/architecture/ARCHITECTURE.md) &nbsp;·&nbsp; [**دليل المستخدم**](docs/user-guide/USER_GUIDE.md) &nbsp;·&nbsp; [**القيود المعروفة**](docs/user-guide/KNOWN_LIMITATIONS.md) &nbsp;·&nbsp; [**المساهمة**](CONTRIBUTING.md)
 
 </div>
 
@@ -91,10 +91,10 @@
 
 | الرمز | اللغة | الاتجاه | الاكتمال |
 |---|---|---|---|
-| `en-US` | English | LTR | `592 / 592` (`100.0%`) |
-| `ar-SA` | العربية | RTL (عزل ثنائي الاتجاه LRI+LRM) | `592 / 592` (`100.0%`) |
-| `zh-CN` | 简体中文 (الصينية المبسّطة) | LTR | `592 / 592` (`100.0%`) |
-| `ja-JP` | 日本語 (اليابانية) | LTR | `592 / 592` (`100.0%`) |
+| `en-US` | English | LTR | `603 / 603` (`100.0%`) |
+| `ar-SA` | العربية | RTL (عزل ثنائي الاتجاه LRI+LRM) | `603 / 603` (`100.0%`) |
+| `zh-CN` | 简体中文 (الصينية المبسّطة) | LTR | `603 / 603` (`100.0%`) |
+| `ja-JP` | 日本語 (اليابانية) | LTR | `603 / 603` (`100.0%`) |
 
 ---
 

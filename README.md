@@ -9,9 +9,9 @@
 ### **Understand Every Byte.**
 **Native Windows Memory Intelligence, Inspection, Analysis, Diagnostics & Forensics Platform**
 
-**Platform:** Windows 11 (`x64`, Build 22000+) &nbsp;|&nbsp; **Version:** `v1.2.1` &nbsp;|&nbsp; **Stack:** WinUI 3 · Windows App SDK 2.7 · .NET 10 LTS · C++20 Native Engine (ABI `v102`) + Isolated `RAMYXEN.HeapWorker.exe` &nbsp;|&nbsp; **Locales:** English · العربية (RTL) · 简体中文 · 日本語
+**Platform:** Windows 11 (`x64`, Build 22000+) &nbsp;|&nbsp; **Version:** `v1.2.2` &nbsp;|&nbsp; **Stack:** WinUI 3 · Windows App SDK 2.7 · .NET 10 LTS · C++20 Native Engine (ABI `v102`) + Isolated `RAMYXEN.HeapWorker.exe` &nbsp;|&nbsp; **Locales:** English · العربية (RTL) · 简体中文 · 日本語
 
-[**Download v1.2.1**](https://github.com/nasyaldnya/RAMYXEN/releases/tag/v1.2.1) &nbsp;·&nbsp; [**Release Notes**](docs/release/v1.2.1/RELEASE_NOTES.md) &nbsp;·&nbsp; [**Architecture**](docs/architecture/ARCHITECTURE.md) &nbsp;·&nbsp; [**User Guide**](docs/user-guide/USER_GUIDE.md) &nbsp;·&nbsp; [**Known Limitations**](docs/user-guide/KNOWN_LIMITATIONS.md) &nbsp;·&nbsp; [**Contributing**](CONTRIBUTING.md)
+[**Download v1.2.2**](https://github.com/nasyaldnya/RAMYXEN/releases/tag/v1.2.2) &nbsp;·&nbsp; [**Release Notes**](docs/release/v1.2.2/RELEASE_NOTES.md) &nbsp;·&nbsp; [**Architecture**](docs/architecture/ARCHITECTURE.md) &nbsp;·&nbsp; [**User Guide**](docs/user-guide/USER_GUIDE.md) &nbsp;·&nbsp; [**Known Limitations**](docs/user-guide/KNOWN_LIMITATIONS.md) &nbsp;·&nbsp; [**Contributing**](CONTRIBUTING.md)
 
 </div>
 
@@ -89,10 +89,10 @@ Captured directly from the live self-contained `RAMYXEN.exe` WinUI 3 application
 
 | Locale | Language | Direction | Completeness |
 |---|---|---|---|
-| `en-US` | English | LTR | `592 / 592` (`100.0%`) |
-| `ar-SA` | العربية (Arabic) | RTL (LRI+LRM Bidi isolation) | `592 / 592` (`100.0%`) |
-| `zh-CN` | 简体中文 (Simplified Chinese) | LTR (`Microsoft YaHei UI`) | `592 / 592` (`100.0%`) |
-| `ja-JP` | 日本語 (Japanese) | LTR (`Yu Gothic UI`) | `592 / 592` (`100.0%`) |
+| `en-US` | English | LTR | `603 / 603` (`100.0%`) |
+| `ar-SA` | العربية (Arabic) | RTL (LRI+LRM Bidi isolation) | `603 / 603` (`100.0%`) |
+| `zh-CN` | 简体中文 (Simplified Chinese) | LTR (`Microsoft YaHei UI`) | `603 / 603` (`100.0%`) |
+| `ja-JP` | 日本語 (Japanese) | LTR (`Yu Gothic UI`) | `603 / 603` (`100.0%`) |
 
 External UTF-8 JSON packs live in `localization/locales/` and can be reloaded at runtime without recompiling.
 

@@ -2,6 +2,13 @@
 
 All notable changes to RAMYXEN are documented in this file.
 
+## [1.2.2] — Kernel Pool-Tag Investigation
+
+- Sample paged and nonpaged kernel-pool usage by four-character tag every five seconds.
+- Rank sustained tag growth over a rolling sample window and show optional local WDK driver-name hints.
+- Label pool-tag data unavailable when Windows cannot provide it; a tag mapping is a clue, not proof of a driver leak.
+- Publish a self-contained Windows x64 installer and portable ZIP from the tagged GitHub Release, with SHA-256 checksums.
+
 ## [1.1.0] — Initial Public Baseline
 
 ### Highlights

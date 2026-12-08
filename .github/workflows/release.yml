@@ -1,0 +1,43 @@
+name: Build and publish Windows release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  release-win-x64:
+    name: Build and publish RAMYXEN Windows x64
+    runs-on: windows-2022
+    steps:
+      - name: Check out tagged source
+        uses: actions/checkout@v4
+
+      - name: Set up pinned .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.404
+          cache: true
+          cache-dependency-path: "**/*.csproj"
+
+      - name: Build native C++ engine
+        shell: cmd
+        run: src\RAMYXEN.Native\build_native.cmd
+
+      - name: Build installer, portable ZIP, and checksums
+        shell: pwsh
+        run: .\scripts\build-release.ps1 -SkipNative -OutputRoot artifacts\release-v1.2.2-candidate
+
+      - name: Publish GitHub Release assets
+        uses: softprops/action-gh-release@v2
+        with:
+          name: RAMYXEN v1.2.2 — Kernel Pool-Tag Investigation
+          body_path: artifacts/release-v1.2.2-candidate/RELEASE_NOTES.md
+          generate_release_notes: false
+          files: |
+            artifacts/release-v1.2.2-candidate/RAMYXEN-Setup.exe
+            artifacts/release-v1.2.2-candidate/RAMYXEN-Portable-win-x64.zip
+            artifacts/release-v1.2.2-candidate/SHA256SUMS.txt
