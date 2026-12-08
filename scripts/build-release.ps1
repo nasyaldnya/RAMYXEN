@@ -37,7 +37,12 @@ try {
     Write-Host "Using .NET SDK: $sdkVersion (from $((Get-Command dotnet).Source))" -ForegroundColor Cyan
 
     $sha = (git rev-parse HEAD).Trim()
-    $branch = (git branch --show-current).Trim()
+    $branch = (& git branch --show-current)
+    if ([string]::IsNullOrWhiteSpace($branch)) {
+        $branch = (& git describe --tags --exact-match HEAD)
+        if ([string]::IsNullOrWhiteSpace($branch)) { $branch = "detached" }
+    }
+    $branch = $branch.Trim()
     $propsText = Get-Content (Join-Path $repoRoot "Directory.Build.props") -Raw
     $versionMatch = [regex]::Match($propsText, '<Version>([^<]+)</Version>')
     if (-not $versionMatch.Success) { throw "Could not read the application version from Directory.Build.props." }
