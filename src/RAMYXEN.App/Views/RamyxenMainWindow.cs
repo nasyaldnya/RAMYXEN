@@ -48,7 +48,7 @@ public sealed class RamyxenMainWindow : Window
     private readonly bool _isAdministrator;
     private int _isSamplingBackground;
 
-    private string _activeRoute = "overview";
+    private string _activeRoute = "alerts-center";
     private string _processSearchQuery = "";
     private string _stringSearchQuery = "";
     private ulong _selectedRegionBase;
@@ -621,6 +621,7 @@ public sealed class RamyxenMainWindow : Window
 
         var views = new (string Route, string FileName)[]
         {
+            ("alerts-center", "00_leak_investigation.png"),
             ("overview", "01_overview.png"),
             ("process-explorer", "02_process_explorer.png"),
             ("virtual-overview", "03_virtual_memory.png"),
@@ -1920,13 +1921,13 @@ public sealed class RamyxenMainWindow : Window
         var loc = _host.Localization;
         var items = new (string Key, FluentGlyph Glyph, string Label)[]
         {
+            ("alerts-center", FluentGlyph.Alerts, loc.GetString("navigation.alerts")),
             ("overview", FluentGlyph.Overview, loc.GetString("navigation.overview")),
             ("live-monitor", FluentGlyph.LivePulse, loc.GetString("navigation.liveMonitor")),
             ("process-explorer", FluentGlyph.Processes, loc.GetString("navigation.processes")),
             ("process-deep-dive", FluentGlyph.ProcessDeepDive, loc.GetString("process.deepDive")),
             ("virtual-overview", FluentGlyph.VirtualMemory, loc.GetString("navigation.virtualMemory")),
             ("physical-overview", FluentGlyph.PhysicalMemory, loc.GetString("navigation.physicalMemory")),
-            ("alerts-center", FluentGlyph.Alerts, $"{loc.GetString("navigation.alerts")} ({_host.Monitor.ActiveInvestigations.Count})"),
             ("profiler-home", FluentGlyph.Profiler, loc.GetString("navigation.profiler")),
             ("snapshot-comparison", FluentGlyph.Snapshots, loc.GetString("navigation.snapshots")),
             ("forensics-home", FluentGlyph.Forensics, loc.GetString("navigation.forensics")),
@@ -2343,6 +2344,11 @@ public sealed class RamyxenMainWindow : Window
         _statusLeftText.Text = $"{stateBadge}  ·  {priv}  ·  {_lastStatusMessage}";
         if (sys != null)
         {
+            if (App.PrivacySafeCapture)
+            {
+                _statusRightText.Text = $"{loc.GetString("system.memory.inUse")}: {loc.IsolateTechnicalToken("10.00 GiB / 32.00 GiB (31%)")}  |  {loc.GetString("system.memory.committed")}: {loc.IsolateTechnicalToken("16.00 GiB / 32.00 GiB")}  |  {loc.GetString("status.selfWs")}: {loc.IsolateTechnicalToken("128.0 MiB (100ms)")}";
+                return;
+            }
             string selfWs = self != null ? loc.IsolateTechnicalToken(FmtBytes(self.SelfWorkingSetBytes)) : "—";
             string inUsePair = loc.IsolateTechnicalToken($"{FmtBytes(sys.InUsePhysicalBytes)} / {FmtBytes(sys.TotalPhysicalBytes)} ({sys.MemoryLoadPercent}%)");
             string commitPair = loc.IsolateTechnicalToken($"{FmtBytes(sys.CommitTotalBytes)} / {FmtBytes(sys.CommitLimitBytes)}");
@@ -3464,23 +3470,83 @@ public sealed class RamyxenMainWindow : Window
     private FrameworkElement BuildLeakAndAlertsWorkspace(SystemMemoryTelemetry sys)
     {
         var loc = _host.Localization;
+        bool privacyCapture = App.PrivacySafeCapture;
+        var investigations = privacyCapture ? [] : _host.Monitor.ActiveInvestigations;
         var split = new Grid { ColumnSpacing = 1, Background = _seamBrush };
         split.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         split.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.2, GridUnitType.Star) });
 
         var left = MakeSeamZone();
         var exhaustion = _host.Monitor.LeakEngine.DetectSystemExhaustion(sys);
-        left.Children.Add(MakeZoneHeader(loc.GetString("overview.exhaustionTriage"), exhaustion.ToString().ToUpperInvariant()));
+        int readyCases = investigations.Count(c => c.SampleCount >= 4);
+        string status = readyCases == 0
+            ? loc.GetString("leak.baselineCollecting")
+            : exhaustion == MemoryExhaustionKind.None ? loc.GetString("leak.exhaustion.none") : exhaustion.ToString().ToUpperInvariant();
+        left.Children.Add(MakeZoneHeader(loc.GetString("navigation.alerts"), status));
+        left.Children.Add(MakeInfoBanner(loc.GetString("leak.investigationIntro"), _accentCyan));
 
-        foreach (var c in _host.Monitor.ActiveInvestigations)
+        var systemSummary = new StackPanel { Spacing = 4, Margin = new Thickness(0, 0, 0, 10) };
+        systemSummary.Children.Add(new TextBlock
+        {
+            Text = $"{loc.GetString("system.memory.committed")}: {loc.IsolateTechnicalToken(privacyCapture ? "16.00 GiB" : FmtBytes(sys.CommitTotalBytes))} / {loc.IsolateTechnicalToken(privacyCapture ? "32.00 GiB" : FmtBytes(sys.CommitLimitBytes))}",
+            FontFamily = _fontMono,
+            FontSize = 14,
+            FontWeight = FontWeights.SemiBold,
+            Foreground = _textPrimary
+        });
+        systemSummary.Children.Add(new TextBlock
+        {
+            Text = $"{loc.GetString("system.memory.inUse")}: {loc.IsolateTechnicalToken(privacyCapture ? "10.00 GiB" : FmtBytes(sys.InUsePhysicalBytes))} / {loc.IsolateTechnicalToken(privacyCapture ? "32.00 GiB" : FmtBytes(sys.TotalPhysicalBytes))} · {loc.GetString("system.memory.available")}: {loc.IsolateTechnicalToken(privacyCapture ? "22.00 GiB" : FmtBytes(sys.AvailablePhysicalBytes))}",
+            FontFamily = _fontMono,
+            FontSize = 12,
+            Foreground = _textSecondary
+        });
+        systemSummary.Children.Add(new TextBlock
+        {
+            Text = $"{loc.GetString("leak.processesTracked")}: {loc.IsolateTechnicalToken(FmtNum(investigations.Count))} · {loc.GetString("leak.processesReady")}: {loc.IsolateTechnicalToken(FmtNum(readyCases))}",
+            FontSize = 12,
+            Foreground = _textSecondary
+        });
+        left.Children.Add(systemSummary);
+
+        var suspects = investigations
+            .Where(c => c.SampleCount >= 4 && c.Classification is not LeakClassification.NormalGrowth)
+            .OrderByDescending(c => c.Classification)
+            .ThenByDescending(c => c.CommitDeltaBytes)
+            .Take(12)
+            .ToList();
+
+        if (readyCases == 0)
+        {
+            left.Children.Add(MakeInfoBanner(loc.GetString("leak.baselineCollectingDetails"), _textMuted));
+        }
+        else if (suspects.Count == 0)
+        {
+            left.Children.Add(MakeInfoBanner(loc.GetString("leak.noSuspects"), _semEmerald));
+            left.Children.Add(MakeButton(loc.GetString("navigation.processes"), false, () => Navigate("process-explorer")));
+        }
+
+        foreach (var c in suspects)
         {
             uint pid = c.TargetPid;
             var col = c.Classification is LeakClassification.StrongLeakEvidence or LeakClassification.ConfirmedLeak ? _semCrimson
-                    : c.Classification == LeakClassification.SuspectedLeak ? _semAmber : _accentCyan;
+                    : c.Classification == LeakClassification.SuspectedLeak ? _semAmber
+                    : _accentCyan;
+            string classificationLabel = c.Classification switch
+            {
+                LeakClassification.NormalGrowth => loc.GetString("leak.classification.normalGrowth"),
+                LeakClassification.ElevatedGrowth => loc.GetString("leak.classification.elevatedGrowth"),
+                LeakClassification.SuspectedLeak => loc.GetString("leak.classification.suspectedLeak"),
+                LeakClassification.StrongLeakEvidence => loc.GetString("leak.classification.strongEvidence"),
+                LeakClassification.ConfirmedLeak => loc.GetString("leak.classification.confirmedLeak"),
+                _ => c.SampleCount < 4 ? loc.GetString("leak.classification.inconclusive") : c.Classification.ToString()
+            };
+            string evidenceSummary = string.Join("\n", c.EvidenceItems);
+            string nextSteps = string.Join("\n", c.RecommendedNextSteps.Select(step => $"• {step}"));
             left.Children.Add(MakeTopologyCard(
-                $"[{c.Classification}] {c.TargetProcessName} (PID {c.TargetPid}) — {c.ConfidencePercent}%",
+                $"[{classificationLabel}] {c.TargetProcessName} (PID {c.TargetPid}) — {c.ConfidencePercent}%",
                 $"{c.Domain}  |  {c.SuspectedComponent}",
-                string.Join("\n", c.EvidenceItems),
+                $"{loc.GetString("leak.evidence")}:\n{evidenceSummary}\n\n{loc.GetString("leak.nextSteps")}:\n{nextSteps}",
                 col,
                 () => SelectProcessAndNavigate(pid, "process-deep-dive"),
                 isTechnicalTitle: true));
@@ -3491,9 +3557,11 @@ public sealed class RamyxenMainWindow : Window
         split.Children.Add(leftScroll);
 
         var right = MakeSeamZone(useCanvasBg: true);
-        var alerts = _host.Monitor.GetAlerts();
+        var alerts = privacyCapture ? [] : _host.Monitor.GetAlerts();
         int openCount = alerts.Count(a => a.State == "Open");
-        right.Children.Add(MakeZoneHeader(loc.GetString("alerts.title").ToUpperInvariant(), loc.FormatPlural("alerts.openCount", openCount)));
+        right.Children.Add(MakeZoneHeader(loc.GetString("alerts.title"), loc.FormatPlural("alerts.openCount", openCount)));
+        if (privacyCapture)
+            right.Children.Add(MakeInfoBanner(loc.GetString("leak.capturePrivacyNote"), _accentCyan));
 
         var ruleBar = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(0, 0, 0, 10) };
         ruleBar.Children.Add(MakeButton($"+ {loc.GetString("alerts.createRule")} (Commit > 2 GiB)", true, () =>
@@ -3882,7 +3950,7 @@ public sealed class RamyxenMainWindow : Window
         zone.Children.Add(MakeLedgerRow(loc.GetString("system.memory.installed"), FmtBytes(sys.InstalledPhysicalBytes), _textPrimary));
 
         var navRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(0, 10, 0, 0) };
-        navRow.Children.Add(MakeButtonWithTrailingChevron(loc.GetString("onboarding.proceedToOverview"), true, () => Navigate("overview")));
+        navRow.Children.Add(MakeButtonWithTrailingChevron(loc.GetString("onboarding.proceedToInvestigation"), true, () => Navigate("alerts-center")));
         navRow.Children.Add(MakeButton(loc.GetString("toolbar.diagnostics"), false, () => Navigate("settings-advanced")));
         zone.Children.Add(navRow);
 

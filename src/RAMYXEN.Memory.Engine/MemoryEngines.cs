@@ -344,7 +344,10 @@ public sealed class MemoryExhaustionAndLeakEngine
                     EvidenceItems: evidence,
                     RecommendedNextSteps: nextSteps,
                     KnownLimitations: limitations,
-                    Provenance: DataSourceProvenance.Live));
+                    Provenance: DataSourceProvenance.Live)
+                {
+                    SampleCount = tr.Samples.Count
+                });
             }
 
             return cases

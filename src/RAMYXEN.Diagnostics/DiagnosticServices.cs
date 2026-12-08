@@ -99,7 +99,7 @@ public sealed class DiagnosticRuntimeState
                 return $"{ver.Major}.{ver.Minor}.{Math.Max(0, ver.Build)}";
         }
         catch { }
-        return "1.1.0";
+        return "1.2.0";
     }
 }
 

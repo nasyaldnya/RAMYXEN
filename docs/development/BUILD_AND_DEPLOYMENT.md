@@ -7,7 +7,7 @@
 
 ## 1. Distribution Packages
 
-Running `.\scripts\build-release.ps1` produces the release deliverables in `artifacts/release-v1.1.0-candidate/` (local staging, git-ignored):
+Running `.\scripts\build-release.ps1` produces the release deliverables in `artifacts/release-v1.2.0-candidate/` (local staging, git-ignored):
 
 1. **Portable ZIP Archive (`RAMYXEN-Portable-win-x64.zip`)**
    - Contains `RAMYXEN.exe`, `RAMYXEN.Native.dll`, `RAMYXEN.HeapWorker.exe`, self-contained `.NET 10.0.15` runtime binaries (`coreclr.dll`, `hostfxr.dll`, `hostpolicy.dll`), self-contained `Windows App SDK 2.7.0` binaries, and external editable `localization/` JSON language packs (`en-US`, `ar-SA`, `zh-CN`, `ja-JP`).
@@ -43,4 +43,4 @@ This script executes in order:
 2. Publishes `src/RAMYXEN.App/RAMYXEN.App.csproj` for `win-x64` with `--self-contained true`, `WindowsAppSDKSelfContained=true`, and zero PDBs, then packages `RAMYXEN-Portable-win-x64.zip`.
 3. Publishes single-file `installers/RAMYXEN.Installer/RAMYXEN.Installer.csproj` embedding the freshly built `RAMYXEN-Portable-win-x64.zip`.
 4. Builds and runs the Native C++20 test suite, `.NET 10` Release test suite, and 4-locale localization validation suite.
-5. Generates `SHA256SUMS.txt` and `RELEASE_NOTES.md` in `artifacts/release-v1.1.0-candidate/`.
+5. Generates `SHA256SUMS.txt` and `RELEASE_NOTES.md` in `artifacts/release-v1.2.0-candidate/`.

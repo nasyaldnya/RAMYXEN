@@ -9,9 +9,9 @@
 ### **Understand Every Byte.**
 **Native Windows Memory Intelligence, Inspection, Analysis, Diagnostics & Forensics Platform**
 
-**Platform:** Windows 11 (`x64`, Build 22000+) &nbsp;|&nbsp; **Version:** `v1.1.0` &nbsp;|&nbsp; **Stack:** WinUI 3 · Windows App SDK 2.7 · .NET 10 LTS · C++20 Native Engine (ABI `v102`) + Isolated `RAMYXEN.HeapWorker.exe` &nbsp;|&nbsp; **Locales:** English · العربية (RTL) · 简体中文 · 日本語
+**Platform:** Windows 11 (`x64`, Build 22000+) &nbsp;|&nbsp; **Version:** `v1.2.0` &nbsp;|&nbsp; **Stack:** WinUI 3 · Windows App SDK 2.7 · .NET 10 LTS · C++20 Native Engine (ABI `v102`) + Isolated `RAMYXEN.HeapWorker.exe` &nbsp;|&nbsp; **Locales:** English · العربية (RTL) · 简体中文 · 日本語
 
-[**Release Notes (v1.1.0)**](docs/release/v1.1.0/RELEASE_NOTES.md) &nbsp;·&nbsp; [**Architecture**](docs/architecture/ARCHITECTURE.md) &nbsp;·&nbsp; [**User Guide**](docs/user-guide/USER_GUIDE.md) &nbsp;·&nbsp; [**Known Limitations**](docs/user-guide/KNOWN_LIMITATIONS.md) &nbsp;·&nbsp; [**Contributing**](CONTRIBUTING.md)
+[**Download v1.2.0**](https://github.com/nasyaldnya/RAMYXEN/releases/tag/v1.2.0) &nbsp;·&nbsp; [**Release Notes**](docs/release/v1.2.0/RELEASE_NOTES.md) &nbsp;·&nbsp; [**Architecture**](docs/architecture/ARCHITECTURE.md) &nbsp;·&nbsp; [**User Guide**](docs/user-guide/USER_GUIDE.md) &nbsp;·&nbsp; [**Known Limitations**](docs/user-guide/KNOWN_LIMITATIONS.md) &nbsp;·&nbsp; [**Contributing**](CONTRIBUTING.md)
 
 </div>
 
@@ -29,13 +29,20 @@ Ordinary system monitors stop at a flat RAM percentage. They cannot explain *why
 - **Not antivirus software** — Forensics and YARA indicators are investigative signals, never standalone malware verdicts.
 - **Zero cloud telemetry** — All logs, snapshots, reports, and optional consent-gated dumps remain strictly on your machine.
 
+### Start with the question: what is growing?
+
+RAMYXEN opens on **Leak Investigation**. It compares process private commit across time, waits for four samples before classifying a trend, and shows system physical-memory and commit context alongside the strongest process candidates. Each candidate includes measured evidence and a suggested next step. High usage or a large Working Set alone is not called a leak; use the profiler when you need allocation-level evidence. RAMYXEN diagnoses memory behavior and leaves freeing allocations to the owning application or Windows.
+
 ---
 
 ## 2. Live Application Screenshots (English — `en-US`)
 
 Captured directly from the live self-contained `RAMYXEN.exe` WinUI 3 application (`1440×860` DIP, Windows 11 x64):
 
-### Main Architectural Overview (`#14`) & Process Explorer (`#18`)
+### Leak Investigation (the starting screen)
+![RAMYXEN Leak Investigation](assets/screenshots/en/00_leak_investigation.png)
+
+### System Overview (`#14`) & Process Explorer (`#18`)
 ![RAMYXEN Main Overview](assets/screenshots/en/01_overview.png)
 ![RAMYXEN Process Explorer](assets/screenshots/en/02_process_explorer.png)
 
@@ -82,10 +89,10 @@ Captured directly from the live self-contained `RAMYXEN.exe` WinUI 3 application
 
 | Locale | Language | Direction | Completeness |
 |---|---|---|---|
-| `en-US` | English | LTR | `567 / 567` (`100.0%`) |
-| `ar-SA` | العربية (Arabic) | RTL (LRI+LRM Bidi isolation) | `567 / 567` (`100.0%`) |
-| `zh-CN` | 简体中文 (Simplified Chinese) | LTR (`Microsoft YaHei UI`) | `567 / 567` (`100.0%`) |
-| `ja-JP` | 日本語 (Japanese) | LTR (`Yu Gothic UI`) | `567 / 567` (`100.0%`) |
+| `en-US` | English | LTR | `581 / 581` (`100.0%`) |
+| `ar-SA` | العربية (Arabic) | RTL (LRI+LRM Bidi isolation) | `581 / 581` (`100.0%`) |
+| `zh-CN` | 简体中文 (Simplified Chinese) | LTR (`Microsoft YaHei UI`) | `581 / 581` (`100.0%`) |
+| `ja-JP` | 日本語 (Japanese) | LTR (`Yu Gothic UI`) | `581 / 581` (`100.0%`) |
 
 External UTF-8 JSON packs live in `localization/locales/` and can be reloaded at runtime without recompiling.
 

@@ -10,7 +10,7 @@
 #>
 [CmdletBinding()]
 param(
-    [string]$OutputRoot = "artifacts\release-v1.1.0-candidate",
+    [string]$OutputRoot = "artifacts\release-v1.2.0-candidate",
     [switch]$SkipNative,
     [switch]$RunTests
 )
@@ -19,12 +19,14 @@ $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent $PSScriptRoot
 Push-Location $repoRoot
 try {
-    # Prefer per-user Microsoft dotnet-install location if it exists and provides the pinned global.json SDK
-    $localDotnet = Join-Path $env:LOCALAPPDATA "Microsoft\dotnet"
-    if (Test-Path (Join-Path $localDotnet "dotnet.exe")) {
-        $env:DOTNET_ROOT = $localDotnet
-        if ($env:PATH -notlike "$localDotnet*") {
-            $env:PATH = "$localDotnet;$env:PATH"
+    # Prefer the repository-local pinned SDK bootstrap, then the standard per-user dotnet-install location.
+    $repoDotnet = Join-Path $repoRoot ".tools\dotnet"
+    $userDotnet = Join-Path $env:LOCALAPPDATA "Microsoft\dotnet"
+    $preferredDotnet = if (Test-Path (Join-Path $repoDotnet "dotnet.exe")) { $repoDotnet } else { $userDotnet }
+    if (Test-Path (Join-Path $preferredDotnet "dotnet.exe")) {
+        $env:DOTNET_ROOT = $preferredDotnet
+        if ($env:PATH -notlike "$preferredDotnet*") {
+            $env:PATH = "$preferredDotnet;$env:PATH"
         }
     }
 
@@ -93,9 +95,9 @@ try {
     $setupSize = (Get-Item $setupOut).Length
     $zipSize = (Get-Item $portableZip).Length
     @(
-        "# RAMYXEN v1.1.0 - Release Build Notes"
+        "# RAMYXEN v1.2.0 - Release Build Notes"
         ""
-        "- **Version:** ``1.1.0``"
+        "- **Version:** ``1.2.0``"
         "- **Target OS:** Windows 11 (x64, Build 22000+)"
         "- **Branch:** ``$branch``"
         "- **Commit:** ``$sha``"
@@ -104,7 +106,7 @@ try {
         "- **Embedded .NET Runtime:** ``Microsoft.NETCore.App $embeddedRuntime`` (Self-Contained ``win-x64``)"
         "- **Windows App SDK:** ``2.7.0`` (Self-Contained, Unpackaged)"
         "- **Native Engine:** C++20 static CRT (``/MT``, ``/guard:cf``, ``/Brepro``)"
-        "- **Supported Locales:** ``en-US``, ``ar-SA``, ``zh-CN``, ``ja-JP`` (567 keys each, 100%)"
+        "- **Supported Locales:** ``en-US``, ``ar-SA``, ``zh-CN``, ``ja-JP`` (581 keys each, 100%)"
         ""
         "## Deliverables & SHA-256 Checksums"
         ""

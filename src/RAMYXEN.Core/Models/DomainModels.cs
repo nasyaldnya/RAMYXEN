@@ -227,6 +227,7 @@ public sealed record LeakInvestigationCase(
     DataSourceProvenance Provenance)
 {
     public long CommitDeltaBytes => (long)CurrentCommitBytes - (long)BaselineCommitBytes;
+    public int SampleCount { get; init; }
 }
 
 public sealed record MemoryAlert(

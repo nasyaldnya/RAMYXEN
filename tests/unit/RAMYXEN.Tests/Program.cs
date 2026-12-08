@@ -78,7 +78,7 @@ try
         AssertTrue(loc.GetString("app.name") == "RAMYXEN", "app.name mismatch");
         AssertTrue(loc.TrySetLanguage("ar-SA"), "Failed to switch to ar-SA");
         AssertTrue(loc.IsRightToLeft, "ar-SA must set IsRightToLeft = true");
-        AssertTrue(loc.GetString("navigation.overview") == "نظرة عامة", "Arabic overview translation mismatch");
+        AssertTrue(loc.GetString("navigation.overview") == "نظرة عامة للنظام", "Arabic overview translation mismatch");
         AssertTrue(loc.GetString("overview.topologyBridge") == "جسر طوبولوجيا الذاكرة الفيزيائية إلى الافتراضية", "Unified Arabic physical terminology mismatch");
         string isolated = loc.IsolateTechnicalToken("0x00007FF6A0000000");
         AssertTrue(isolated.StartsWith('\u2066') && isolated.EndsWith('\u2069'), "RTL Bidi LRI/PDI isolation missing");
@@ -118,7 +118,7 @@ try
 
         var loc = new LocalizationService(userOverrideRoot: userOverride);
         AssertTrue(loc.GetString("app.tagline") == "Custom Override Tagline", "External override failed to apply");
-        AssertTrue(loc.GetString("navigation.overview") == "Overview", "Bundled fallback key lost during override");
+        AssertTrue(loc.GetString("navigation.overview") == "System Overview", "Bundled fallback key lost during override");
 
         File.WriteAllText(Path.Combine(userOverride, "locales", "ar-SA.json"), "{ \"app.tagline\": \"\u202EMalicious\" INVALID", Encoding.UTF8);
         loc.ReloadLanguagePacks();
@@ -240,9 +240,14 @@ try
             StandbyCacheBytes = 14UL * 1024 * 1024 * 1024,
             MemoryLoadPercent = 53,
             CommitTotalBytes = 18UL * 1024 * 1024 * 1024,
-            CommitLimitBytes = 36UL * 1024 * 1024 * 1024
+            CommitLimitBytes = 36UL * 1024 * 1024 * 1024,
+            KernelNonpagedBytes = 0,
+            KernelPagedBytes = 0,
+            ModifiedBytes = 0,
+            HardFaultsPerSec = 0
         };
-        AssertTrue(engine.DetectSystemExhaustion(highStandbySys) == MemoryExhaustionKind.None, "High Standby Cache must not trigger exhaustion");
+        var systemPressureEngine = new MemoryExhaustionAndLeakEngine();
+        AssertTrue(systemPressureEngine.DetectSystemExhaustion(highStandbySys) == MemoryExhaustionKind.None, "High Standby Cache must not trigger exhaustion");
 
         // Scenario 10: Genuine commit charge exhaustion (97% commit ratio) -> AllocationFailureRisk
         var commitPressureSys = highStandbySys with
@@ -250,7 +255,7 @@ try
             CommitTotalBytes = 35UL * 1024 * 1024 * 1024,
             CommitLimitBytes = 36UL * 1024 * 1024 * 1024
         };
-        AssertTrue(engine.DetectSystemExhaustion(commitPressureSys) == MemoryExhaustionKind.AllocationFailureRisk, "97% Commit charge must trigger AllocationFailureRisk");
+        AssertTrue(systemPressureEngine.DetectSystemExhaustion(commitPressureSys) == MemoryExhaustionKind.AllocationFailureRisk, "97% Commit charge must trigger AllocationFailureRisk");
     });
 
     // 12-14. WINDOWS INTERNALS & C++20 NATIVE INTEROP TESTS
@@ -499,7 +504,7 @@ try
         AssertTrue(rawPdf.Contains($"startxref\n{xrefIdx}\n%%EOF"), $"startxref does not match exact xref byte offset {xrefIdx}");
     });
 
-    Check("24. Source Localization Audit: RamyxenMainWindow.cs uses LocalizationService across all workspaces & all 560 keys resolve", () =>
+    Check("24. Source Localization Audit: RamyxenMainWindow.cs uses LocalizationService across all workspaces & all 581 keys resolve", () =>
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "RAMYXEN.sln")))
@@ -870,8 +875,8 @@ try
         }
     });
 
-    // 31. OFFICIAL ICO (7 FRAMES), MANIFEST (1.1.0.0 + PerMonitorV2) & COMPILED RAMYXEN.EXE PE RESOURCES
-    Check("31. RAMYXEN.ico (7 frames), app.manifest (1.1.0.0 + PerMonitorV2) & compiled RAMYXEN.exe PE RT_GROUP_ICON + RT_MANIFEST verified", () =>
+    // 31. OFFICIAL ICO (7 FRAMES), MANIFEST (1.2.0.0 + PerMonitorV2) & COMPILED RAMYXEN.EXE PE RESOURCES
+    Check("31. RAMYXEN.ico (7 frames), app.manifest (1.2.0.0 + PerMonitorV2) & compiled RAMYXEN.exe PE RT_GROUP_ICON + RT_MANIFEST verified", () =>
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "RAMYXEN.sln")))
@@ -891,12 +896,12 @@ try
 
         string manifestXml = File.ReadAllText(manifestPath);
         AssertTrue(manifestXml.Contains("PerMonitorV2", StringComparison.Ordinal), "app.manifest missing PerMonitorV2 DPI awareness");
-        AssertTrue(manifestXml.Contains("version=\"1.1.0.0\"", StringComparison.Ordinal), "app.manifest assemblyIdentity version must be 1.1.0.0");
+        AssertTrue(manifestXml.Contains("version=\"1.2.0.0\"", StringComparison.Ordinal), "app.manifest assemblyIdentity version must be 1.2.0.0");
 
         // Inspect compiled Release RAMYXEN.exe PE resources (RT_GROUP_ICON=14, RT_MANIFEST=24) — NEVER silently skip
         string[] candidateExes =
         [
-            Path.Combine(repoRoot, "artifacts", "release-v1.1.0-candidate", "RAMYXEN-Portable-win-x64", "RAMYXEN.exe"),
+            Path.Combine(repoRoot, "artifacts", "release-v1.2.0-candidate", "RAMYXEN-Portable-win-x64", "RAMYXEN.exe"),
             Path.Combine(repoRoot, "src", "RAMYXEN.App", "bin", "Release", "net10.0-windows10.0.22621.0", "win-x64", "RAMYXEN.exe"),
             Path.Combine(repoRoot, "src", "RAMYXEN.App", "bin", "x64", "Release", "net10.0-windows10.0.22621.0", "win-x64", "RAMYXEN.exe")
         ];
@@ -993,7 +998,7 @@ try
     Check("37. DiagnosticRuntimeState defaults to semver without hardcoded '-post-remediation' suffix", () =>
     {
         var st = new DiagnosticRuntimeState();
-        AssertTrue(!st.AppVersion.Contains("post-remediation", StringComparison.OrdinalIgnoreCase) && st.AppVersion == "1.1.0",
+        AssertTrue(!st.AppVersion.Contains("post-remediation", StringComparison.OrdinalIgnoreCase) && st.AppVersion == "1.2.0",
             $"Unexpected AppVersion: {st.AppVersion}");
     });
 

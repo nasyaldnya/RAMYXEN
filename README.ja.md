@@ -9,9 +9,9 @@
 ### **すべてのバイトを理解する。**
 **Windows ネイティブ メモリインテリジェンス・検査・解析・診断・フォレンジックプラットフォーム**
 
-**対応環境:** Windows 11 (`x64`, Build 22000+) &nbsp;|&nbsp; **バージョン:** `v1.1.0` &nbsp;|&nbsp; **技術構成:** WinUI 3 · Windows App SDK 2.7 · .NET 10 LTS · C++20 ネイティブエンジン (ABI `v102`) + 分離プロセス `RAMYXEN.HeapWorker.exe` &nbsp;|&nbsp; **対応言語:** English · العربية (RTL) · 简体中文 · 日本語
+**対応環境:** Windows 11 (`x64`, Build 22000+) &nbsp;|&nbsp; **バージョン:** `v1.2.0` &nbsp;|&nbsp; **技術構成:** WinUI 3 · Windows App SDK 2.7 · .NET 10 LTS · C++20 ネイティブエンジン (ABI `v102`) + 分離プロセス `RAMYXEN.HeapWorker.exe` &nbsp;|&nbsp; **対応言語:** English · العربية (RTL) · 简体中文 · 日本語
 
-[**リリースノート (v1.1.0)**](docs/release/v1.1.0/RELEASE_NOTES.md) &nbsp;·&nbsp; [**アーキテクチャ**](docs/architecture/ARCHITECTURE.md) &nbsp;·&nbsp; [**ユーザーガイド**](docs/user-guide/USER_GUIDE.md) &nbsp;·&nbsp; [**既知の制限**](docs/user-guide/KNOWN_LIMITATIONS.md) &nbsp;·&nbsp; [**コントリビュート**](CONTRIBUTING.md)
+[**リリースノート (v1.2.0)**](docs/release/v1.2.0/RELEASE_NOTES.md) &nbsp;·&nbsp; [**アーキテクチャ**](docs/architecture/ARCHITECTURE.md) &nbsp;·&nbsp; [**ユーザーガイド**](docs/user-guide/USER_GUIDE.md) &nbsp;·&nbsp; [**既知の制限**](docs/user-guide/KNOWN_LIMITATIONS.md) &nbsp;·&nbsp; [**コントリビュート**](CONTRIBUTING.md)
 
 </div>
 
@@ -29,11 +29,18 @@
 - **アンチウイルスソフトではありません** — フォレンジックや YARA 一致は調査指標であり、単独でマルウェアの確証とはなりません。
 - **クラウドテレメトリゼロ** — ログ・スナップショット・レポート・任意のミニダンプはすべてローカルに保持されます。
 
+### 「どのプロセスのメモリが増えているか」から調査
+
+RAMYXEN は**メモリリーク調査**を最初に表示します。プロセスのプライベートコミットを継続比較し、4 サンプル以上集めてから増加傾向を判定します。システム全体の物理メモリ／コミット状況と候補プロセスを並べ、測定根拠と次の手順を示します。使用量が多いだけでリークとは判断せず、他アプリの割り当てを強制解放しません。
+
 ---
 
 ## 2. 実際のアプリケーション画面（日本語 — `ja-JP`）
 
 自己完結型 `RAMYXEN.exe`（WinUI 3、`1440×860` DIP、Windows 11 x64、ローカル `Yu Gothic UI` フォント）から直接取得した実機スクリーンショットです：
+
+### メモリリーク調査（ここから開始）
+![RAMYXEN メモリリーク調査](assets/screenshots/ja/00_leak_investigation.png)
 
 ### メイン概要 (`#14`) ＆ プロセスエクスプローラー (`#18`)
 ![RAMYXEN メイン概要（日本語）](assets/screenshots/ja/01_overview.png)
@@ -81,10 +88,10 @@
 
 | ロケール | 言語 | 方向 | 翻訳率 |
 |---|---|---|---|
-| `en-US` | English | LTR | `567 / 567` (`100.0%`) |
-| `ar-SA` | العربية（アラビア語） | RTL (LRI+LRM 制御) | `567 / 567` (`100.0%`) |
-| `zh-CN` | 简体中文（簡体字中国語） | LTR (`Microsoft YaHei UI`) | `567 / 567` (`100.0%`) |
-| `ja-JP` | 日本語 | LTR (`Yu Gothic UI`) | `567 / 567` (`100.0%`) |
+| `en-US` | English | LTR | `581 / 581` (`100.0%`) |
+| `ar-SA` | العربية（アラビア語） | RTL (LRI+LRM 制御) | `581 / 581` (`100.0%`) |
+| `zh-CN` | 简体中文（簡体字中国語） | LTR (`Microsoft YaHei UI`) | `581 / 581` (`100.0%`) |
+| `ja-JP` | 日本語 | LTR (`Yu Gothic UI`) | `581 / 581` (`100.0%`) |
 
 ---
 

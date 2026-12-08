@@ -9,9 +9,9 @@
 ### **洞察每一字节。**
 **Windows 原生内存智能、检查、分析、诊断与取证平台**
 
-**支持平台：** Windows 11 (`x64`，Build 22000+) &nbsp;|&nbsp; **版本：** `v1.1.0` &nbsp;|&nbsp; **技术栈：** WinUI 3 · Windows App SDK 2.7 · .NET 10 LTS · C++20 原生引擎 (ABI `v102`) + 隔离进程 `RAMYXEN.HeapWorker.exe` &nbsp;|&nbsp; **界面语言：** English · العربية (RTL) · 简体中文 · 日本語
+**支持平台：** Windows 11 (`x64`，Build 22000+) &nbsp;|&nbsp; **版本：** `v1.2.0` &nbsp;|&nbsp; **技术栈：** WinUI 3 · Windows App SDK 2.7 · .NET 10 LTS · C++20 原生引擎 (ABI `v102`) + 隔离进程 `RAMYXEN.HeapWorker.exe` &nbsp;|&nbsp; **界面语言：** English · العربية (RTL) · 简体中文 · 日本語
 
-[**发布说明 (v1.1.0)**](docs/release/v1.1.0/RELEASE_NOTES.md) &nbsp;·&nbsp; [**系统架构**](docs/architecture/ARCHITECTURE.md) &nbsp;·&nbsp; [**用户指南**](docs/user-guide/USER_GUIDE.md) &nbsp;·&nbsp; [**已知限制**](docs/user-guide/KNOWN_LIMITATIONS.md) &nbsp;·&nbsp; [**参与贡献**](CONTRIBUTING.md)
+[**发布说明 (v1.2.0)**](docs/release/v1.2.0/RELEASE_NOTES.md) &nbsp;·&nbsp; [**系统架构**](docs/architecture/ARCHITECTURE.md) &nbsp;·&nbsp; [**用户指南**](docs/user-guide/USER_GUIDE.md) &nbsp;·&nbsp; [**已知限制**](docs/user-guide/KNOWN_LIMITATIONS.md) &nbsp;·&nbsp; [**参与贡献**](CONTRIBUTING.md)
 
 </div>
 
@@ -29,11 +29,18 @@
 - **不是杀毒软件** —— 取证与 YARA 匹配仅作为调查线索，不作为恶意软件的独立定性依据。
 - **零云端遥测** —— 所有日志、快照、报告与可选迷你转储均严格保存在本机。
 
+### 从“哪个进程的内存正在增长？”开始
+
+RAMYXEN 启动后直接进入**内存泄漏调查**。它持续比较进程私有提交量，至少收集四个样本后才判断增长趋势，并将系统物理内存和提交压力与可疑进程一起显示。每个候选项都列出测量证据和建议操作。占用高本身不等于泄漏；RAMYXEN 也不会强行释放其他应用的内存分配。
+
 ---
 
 ## 2. 实际运行截图（简体中文 — `zh-CN`）
 
 以下截图直接采集自独立打包运行的 `RAMYXEN.exe` WinUI 3 应用（`1440×860` DIP，Windows 11 x64，本地 `Microsoft YaHei UI` 渲染）：
+
+### 内存泄漏调查（从这里开始）
+![RAMYXEN 内存泄漏调查](assets/screenshots/zh-CN/00_leak_investigation.png)
 
 ### 主总览 (`#14`) 与进程资源管理器 (`#18`)
 ![RAMYXEN 主总览（简体中文）](assets/screenshots/zh-CN/01_overview.png)
@@ -81,10 +88,10 @@
 
 | 语言代码 | 语言 | 书写方向 | 完整度 |
 |---|---|---|---|
-| `en-US` | English | LTR | `567 / 567` (`100.0%`) |
-| `ar-SA` | العربية（阿拉伯语） | RTL (LRI+LRM 双向隔离) | `567 / 567` (`100.0%`) |
-| `zh-CN` | 简体中文 | LTR (`Microsoft YaHei UI`) | `567 / 567` (`100.0%`) |
-| `ja-JP` | 日本語（日语） | LTR (`Yu Gothic UI`) | `567 / 567` (`100.0%`) |
+| `en-US` | English | LTR | `581 / 581` (`100.0%`) |
+| `ar-SA` | العربية（阿拉伯语） | RTL (LRI+LRM 双向隔离) | `581 / 581` (`100.0%`) |
+| `zh-CN` | 简体中文 | LTR (`Microsoft YaHei UI`) | `581 / 581` (`100.0%`) |
+| `ja-JP` | 日本語（日语） | LTR (`Yu Gothic UI`) | `581 / 581` (`100.0%`) |
 
 ---
 

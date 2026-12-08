@@ -92,6 +92,7 @@ artifacts/remediation-*/
 # Node.js / Tooling / Test Artifacts
 # ------------------------------------------------------------------------------
 node_modules/
+.tools/
 TestResults/
 coverage/
 *.trx

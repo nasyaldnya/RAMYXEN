@@ -991,7 +991,7 @@ public static class Program
     private static string GetAppVersionString()
     {
         var v = Assembly.GetExecutingAssembly().GetName().Version;
-        return v is not null ? $"{v.Major}.{v.Minor}.{v.Build}" : "1.1.0";
+        return v is not null ? $"{v.Major}.{v.Minor}.{v.Build}" : "1.2.0";
     }
 
     private static bool HasFlag(string[] args, string flag) =>

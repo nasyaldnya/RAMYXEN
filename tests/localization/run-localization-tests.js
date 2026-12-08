@@ -73,7 +73,7 @@ test('3. Fallback resolution hierarchy (selected -> parent -> en-US -> safe mark
   const arEG = { 'app.tagline': 'افهم كل بايت (مصر).' }; // partial child override
   assert.strictEqual(resolveKey('app.tagline', arEG, arSA, en), 'افهم كل بايت (مصر).');
   assert.strictEqual(resolveKey('navigation.overview', arEG, arSA, en), arSA['navigation.overview']);
-  assert.strictEqual(resolveKey('navigation.overview', {}, {}, en), 'Overview');
+  assert.strictEqual(resolveKey('navigation.overview', {}, {}, en), 'System Overview');
   assert.strictEqual(resolveKey('nonexistent.key', {}, {}, en), '[missing:nonexistent.key]');
 });
 
